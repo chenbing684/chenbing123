@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>力量调派统计 · 录入即出表</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e3a52'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 6v20' stroke='%23e8b04b' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>:root{
+  --brand:#0d3348;
+  --brand-2:#17475f;
+  --accent:#c98a2b;
+  --bg:#eef1f4;
+  --paper:#ffffff;
+  --ink:#15232c;
+  --ink-2:#42535f;
+  --muted:#6c7f8d;
+  --line:#d7e0e6;
+  --line-2:#e7edf1;
+  --ok:#2f7a4f;
+  --ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  --song:"宋体",SimSun,"Songti SC",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--ui);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 顶栏 ---------- */
+.bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 20px;height:60px;background:var(--brand);color:#fff;flex:0 0 auto;
+  border-bottom:3px solid var(--accent);
+}
+.bar-id{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:26px;height:26px;color:#fff;flex:0 0 auto}
+.bar h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.5px}
+.bar p{margin:1px 0 0;font-size:12px;color:#a8c2d1}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.saved{font-size:12px;color:#8fb0c2;margin-right:4px;font-variant-numeric:tabular-nums}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  border-radius:3px;border:1px solid transparent;background:transparent;color:#fff;
+  font-family:inherit;font-size:13px;cursor:pointer;transition:background .12s,border-color .12s;
+}
+.btn svg{width:15px;height:15px;flex:0 0 auto}
+.btn.ghost{border-color:rgba(255,255,255,.28)}
+.btn.ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
+.btn.primary{background:#fff;color:var(--brand);font-weight:600;border-color:#fff}
+.btn.primary:hover{background:#f0e6d3}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---------- 布局 ---------- */
+.wrap{
+  display:grid;grid-template-columns:minmax(420px,1fr) minmax(520px,1.15fr);
+  gap:0;height:calc(100% - 60px);overflow:hidden;
+}
+.wrap>*{min-width:0}
+.editor{overflow-y:auto;padding:18px 20px 60px;border-right:1px solid var(--line)}
+.preview{overflow-y:auto;padding:16px 20px 40px;background:#e7ecf0}
+
+/* ---------- 分区 ---------- */
+.sec{margin-bottom:22px}
+.sec-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sec-hd h2{margin:0;font-size:13.5px;font-weight:700;color:var(--brand);letter-spacing:.3px}
+.hint{font-size:11.5px;color:var(--muted)}
+.input{
+  width:100%;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:3px;
+  background:#fff;font-family:inherit;font-size:13.5px;color:var(--ink);
+}
+.input:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 2px rgba(23,71,95,.12)}
+textarea.input{height:auto;padding:6px 9px;line-height:1.5;resize:vertical}
+.title-in{height:36px;font-size:14px;font-weight:600;letter-spacing:.4px}
+
+/* ---------- 队站块 ---------- */
+.blk-list{display:flex;flex-direction:column;gap:12px}
+.blk{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 11px 11px}
+.blk-hd{display:flex;align-items:center;gap:8px}
+.blk-hd .name{flex:1 1 auto;min-width:0;font-weight:600}
+.ppl{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-size:12px;color:var(--muted)}
+.ppl .input{width:62px;height:30px;text-align:center;font-variant-numeric:tabular-nums}
+.blk-ops{display:flex;gap:2px;flex:0 0 auto}
+.icon-btn{
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid transparent;border-radius:3px;background:transparent;color:var(--muted);
+  cursor:pointer;font-family:inherit;
+}
+.icon-btn:hover{background:#f1f5f8;color:var(--ink);border-color:var(--line)}
+.icon-btn.danger:hover{background:#fdf0ee;color:#a8382b;border-color:#f0cfc9}
+.icon-btn svg{width:14px;height:14px}
+
+.vehs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.veh{display:grid;grid-template-columns:1fr 108px 28px;gap:6px;align-items:center}
+.veh .desc{font-family:var(--song);font-size:14px}
+.veh .status{font-size:13px;text-align:center}
+.add-veh{
+  margin-top:7px;height:27px;padding:0 9px;border:1px dashed var(--line);
+  background:#fafcfd;border-radius:3px;color:var(--brand-2);font-family:inherit;
+  font-size:12.5px;cursor:pointer;
+}
+.add-veh:hover{border-color:var(--brand-2);background:#f1f6f9}
+.blk .note{margin-top:8px;font-size:13px;min-height:34px}
+.add{
+  width:100%;margin-top:10px;height:34px;border:1px dashed var(--line);background:transparent;
+  border-radius:3px;color:var(--brand-2);font-family:inherit;font-size:13px;cursor:pointer;
+}
+.add:hover{border-color:var(--brand-2);background:#fff}
+
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.field.wide{grid-column:1/-1;margin-top:10px}
+.field .input{color:var(--ink)}
+
+/* ---------- 预览 ---------- */
+.sum{
+  display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:3px;
+  margin-bottom:12px;overflow:hidden;
+}
+.sum>div{flex:1;padding:8px 12px;border-right:1px solid var(--line-2)}
+.sum>div:last-child{border-right:0}
+.sum b{display:block;font-size:20px;line-height:1.15;color:var(--brand);font-variant-numeric:tabular-nums}
+.sum span{font-size:11.5px;color:var(--muted)}
+
+.paper{background:var(--paper);border:1px solid #c9d3da;padding:14px 12px;overflow-x:auto}
+.rep{
+  width:100%;min-width:600px;border-collapse:collapse;table-layout:fixed;font-family:var(--song);color:#000;
+}
+.rep td{border:1px solid #333;text-align:center;vertical-align:middle;padding:2px 3px;height:22px;word-break:break-word}
+.rep td.s1{font-family:"方正小标宋_GBK",var(--song);font-size:19px;font-weight:600;letter-spacing:1px;padding:5px 3px}
+.rep td.s2,.rep td.s3,.rep td.s7{font-family:"黑体",SimHei,var(--ui);font-size:12.5px}
+.rep td.s4{font-size:12.5px;white-space:pre-wrap}
+.rep td.s5{font-family:"仿宋_GB2312","仿宋",FangSong,var(--song);font-size:14px;line-height:1.28;white-space:pre-wrap}
+.rep td.s6{font-size:12.5px;text-align:left;white-space:pre-wrap;padding:3px 6px}
+.rep tr.spacer td{border:0;height:8px}
+.empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
+.foot-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:var(--brand);color:#fff;padding:9px 16px;border-radius:3px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;
+  box-shadow:0 6px 20px rgba(13,51,72,.22);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width:980px){
+  .wrap{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible}
+  .rep{min-width:520px}
+  .editor{border-right:0;border-bottom:1px solid var(--line);padding-bottom:24px;overflow:visible}
+  .preview{overflow:visible;padding-bottom:60px}
+  .bar{height:auto;padding:10px 14px;flex-wrap:wrap}
+  .bar-actions{width:100%;justify-content:flex-start}
+  .saved{order:-1;width:100%;margin:0 0 4px}
+}
+
+/* ---------- 打印 ---------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm 8mm}
+  body{background:#fff}
+  .bar,.editor,.sum,.foot-note,.toast,.empty{display:none !important}
+  .wrap{display:block;height:auto}
+  .preview{padding:0;background:#fff;overflow:visible}
+  .paper{border:0;padding:0}
+  .rep td{border-color:#000}
+  .rep td.s1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-id">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 3v18" stroke="var(--accent)" stroke-width="2"/></svg>
+    <div>
+      <h1>力量调派统计</h1>
+      <p>填写队站与车辆，右侧实时成表</p>
+    </div>
+  </div>
+  <div class="bar-actions">
+    <span class="saved" id="savedTag">已自动保存</span>
+    <button class="btn ghost" id="btnSample" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9h16M8 5v14" stroke="currentColor" stroke-width="1.2"/></svg>载入示例</button>
+    <button class="btn ghost" id="btnCopy" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 6H5.5A1.5 1.5 0 0 0 4 7.5V17" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>复制表格</button>
+    <button class="btn ghost" id="btnPrint" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5v-7h14v7h-2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7" y="14" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>打印</button>
+    <button class="btn primary" id="btnExport" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>导出 Excel</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== 左：录入 ===== -->
+  <section class="editor" id="editor" aria-label="录入区">
+
+    <div class="sec">
+      <div class="sec-hd"><h2>表头</h2><span class="hint">套用原上报表名，可按需改</span></div>
+      <input class="input title-in" id="titleIn" type="text" aria-label="报表标题">
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd">
+        <h2>一、出动力量</h2>
+        <span class="hint">一个队站一块，车辆按行加</span>
+      </div>
+      <div id="teamList" class="blk-list"></div>
+      <button class="add" id="addTeam" type="button">＋ 添加队站</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h2>二、大队 · 支队</h2><span class="hint">指挥力量单独两行</span></div>
+      <div id="cmdList" class="blk-list"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h2>三、其他救援力量</h2><span class="hint">地方扑火队、社会救援队等</span></div>
+      <div id="otherList" class="blk-list"></div>
+      <button class="add" id="addOther" type="button">＋ 添加其他力量</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h2>四、联动情况</h2><span class="hint">挖机 / 铲车 / 其他</span></div>
+      <div class="link-grid">
+        <label class="field"><span>挖机数量</span><input class="input" id="diggerCount" type="text" placeholder="如 1台"></label>
+        <label class="field"><span>挖机到场情况</span><input class="input" id="diggerStatus" type="text" list="statusPool" placeholder="途中 / 已到场"></label>
+        <label class="field"><span>铲车数量</span><input class="input" id="loaderCount" type="text" placeholder="如 1台"></label>
+        <label class="field"><span>铲车到场情况</span><input class="input" id="loaderStatus" type="text" list="statusPool" placeholder="途中 / 已到场"></label>
+      </div>
+      <label class="field wide"><span>其他联动情况</span><textarea class="input" id="linkOther" rows="2" placeholder="如：联动了公安、应急、环保、供电……"></textarea></label>
+    </div>
+
+  </section>
+
+  <!-- ===== 右：预览 ===== -->
+  <section class="preview" aria-label="预览区">
+    <div class="sum" id="sumBar">
+      <div><b id="sumStations">0</b><span>个队站</span></div>
+      <div><b id="sumCars">0</b><span>台车</span></div>
+      <div><b id="sumPeople">0</b><span>人</span></div>
+    </div>
+    <div class="paper" id="paper">
+      <table class="rep" id="repTable">
+        <colgroup><col style="width:9.7%"><col style="width:15.7%"><col style="width:10.3%"><col style="width:10.2%"><col style="width:21.8%"><col style="width:15.3%"><col style="width:17%"></colgroup>
+        <tbody id="repBody"></tbody>
+      </table>
+    </div>
+    <p class="foot-note">导出的 Excel 与本预览一致：A4 纵向、打印适应一页宽，可直接上报打印。</p>
+  </section>
+</main>
+
+<datalist id="statusPool"></datalist>
+<datalist id="stationPool"></datalist>
+<datalist id="vehPool"></datalist>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PowerReport = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var WIDTHS = [11.18, 18.13, 11.91, 11.76, 25.09, 17.64, 19.56];
+  var S = { TITLE: 1, HEADER: 2, LABEL: 3, BODY: 4, VEH: 5, LEFT: 6, SUM: 7, PLAIN: 0 };
+
+  var STATUS_OPTIONS = ['到场', '途中', '未到场', '到场/途中'];
+
+  function nz(v) { return v === null || v === undefined || v === '' ? '' : v; }
+  function num(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    var n = Number(v);
+    return isNaN(n) ? String(v) : n;
+  }
+  function charUnits(s) {
+    var u = 0;
+    for (var i = 0; i < s.length; i++) u += s.charCodeAt(i) > 127 ? 2 : 1;
+    return u;
+  }
+  function lineH(text, width, pt) {
+    if (!text) return 0;
+    var per = Math.max(6, Math.floor(width * (11 / pt) * 2 * 0.95));
+    var lines = 0;
+    String(text).split('\n').forEach(function (seg) {
+      lines += Math.max(1, Math.ceil(charUnits(seg) / per));
+    });
+    return lines * (pt >= 14 ? 19 : 17) + 4;
+  }
+  function countCars(blk) {
+    if (!blk || !blk.vehicles) return 0;
+    return blk.vehicles.filter(function (v) { return v && String(v.desc || '').trim() !== ''; }).length;
+  }
+  function summarize(data) {
+    var d = data || {};
+    var blocks = (d.teams || []).concat([d.command || {}, d.staff || {}]).concat(d.others || []);
+    var cars = 0, people = 0;
+    blocks.forEach(function (b) {
+      cars += countCars(b);
+      var p = Number(b.people);
+      if (!isNaN(p)) people += p;
+    });
+    var stations = (d.teams || []).filter(function (t) { return t && String(t.name || '').trim() !== ''; }).length;
+    return { stations: stations, cars: cars, people: people };
+  }
+
+  function buildGrid(data) {
+    var rows = [null];
+    var merges = [];
+
+    function R(i) { while (rows.length <= i) rows.push({ cells: {}, h: null }); return rows[i]; }
+    function set(r, c, v, s) {
+      var rr = R(r);
+      v = nz(v);
+      if (v === '') return;
+      rr.cells[c] = { v: v, s: s };
+    }
+    function blank(r, c, s) { R(r).cells[c] = { v: '', s: s }; }
+    function put(r, c, v, s) { blank(r, c, s); set(r, c, v, s); }
+    function merge(r1, c1, r2, c2) {
+      if (r1 === r2 && c1 === c2) return;
+      R(r2);
+      merges.push([r1, c1, r2, c2]);
+    }
+    function setH(r, h) { var rr = R(r); rr.h = Math.max(rr.h || 0, h); }
+
+    // 标题
+    setH(1, 30);
+    put(2, 0, data.title, S.TITLE); merge(2, 0, 2, 6); setH(2, 42);
+    set(3, 0, '单   位', S.HEADER); merge(3, 0, 3, 1);
+    set(3, 2, '车辆总数', S.HEADER);
+    set(3, 3, '人 数', S.HEADER);
+    set(3, 4, '车辆情况', S.HEADER);
+    set(3, 5, '到场情况', S.HEADER);
+    set(3, 6, '备 注', S.HEADER);
+    setH(3, 34);
+
+    function block(r, blk) {
+      blk = blk || {};
+      var vs = blk.vehicles && blk.vehicles.length ? blk.vehicles : [{ desc: '', status: '' }];
+      var n = Math.max(1, vs.length);
+      var end = r + n - 1;
+      put(r, 1, blk.name, S.BODY);
+      put(r, 2, countCars(blk), S.BODY);
+      put(r, 3, num(blk.people), S.BODY);
+      put(r, 6, blk.note, S.BODY);
+      merge(r, 1, end, 1); merge(r, 2, end, 2); merge(r, 3, end, 3); merge(r, 6, end, 6);
+      for (var i = 0; i < n; i++) {
+        var v = vs[i] || {};
+        put(r + i, 4, v.desc, S.VEH);
+        put(r + i, 5, v.status, S.BODY);
+        setH(r + i, Math.max(22, lineH(v.desc, WIDTHS[4], 14), lineH(v.status, WIDTHS[5], 12)));
+      }
+      setH(r, Math.max(R(r).h || 0, lineH(blk.note, WIDTHS[6], 12), lineH(blk.name, WIDTHS[1], 12)));
+      return end;
+    }
+
+    var r = 4;
+
+    // 一、出动力量
+    var s0 = r;
+    var teams = (data.teams || []).slice();
+    if (!teams.length) teams = [{ name: '', vehicles: [] }];
+    teams.forEach(function (t) { r = block(r, t) + 1; });
+    set(s0, 0, '出动力量', S.LABEL);
+    merge(s0, 0, r - 1, 0);
+
+    // 二、大队指挥组
+    var s1 = r;
+    r = block(r, data.command) + 1;
+    set(s1, 0, '大队', S.LABEL); merge(s1, 0, r - 1, 0);
+
+    // 三、支队全勤指挥部
+    var s2 = r;
+    r = block(r, data.staff) + 1;
+    set(s2, 0, '支队', S.LABEL); merge(s2, 0, r - 1, 0);
+
+    // 四、其他救援力量
+    var others = (data.others || []).slice();
+    if (others.length) {
+      var s3 = r;
+      others.forEach(function (o) { r = block(r, o) + 1; });
+      set(s3, 0, '其他救援力量', S.LABEL); merge(s3, 0, r - 1, 0);
+    }
+
+    // 五、合计
+    var sum = summarize(data);
+    put(r, 0, '合计', S.SUM);
+    put(r, 1, '共' + sum.stations + '个队站', S.SUM);
+    put(r, 2, sum.cars, S.SUM);
+    put(r, 3, sum.people, S.SUM);
+    put(r, 4, '', S.SUM); put(r, 5, '', S.SUM); put(r, 6, '', S.SUM);
+    setH(r, 24);
+    r += 1;
+
+    // 间隔
+    setH(r, 10);
+    r += 1;
+
+    // 六、联动情况
+    var L = data.linkage || {};
+    var dig = L.digger || {}, loa = L.loader || {};
+    set(r, 0, '联动情况', S.LABEL); merge(r, 0, r + 2, 0);
+    set(r, 1, '挖机', S.HEADER); merge(r, 1, r, 2);
+    set(r, 3, '铲车', S.HEADER); merge(r, 3, r, 4);
+    set(r, 5, '其他联动情况', S.HEADER); merge(r, 5, r, 6);
+    set(r + 1, 1, '挖机数量', S.HEADER);
+    set(r + 1, 2, '到场情况', S.HEADER);
+    set(r + 1, 3, '铲车数量', S.HEADER);
+    set(r + 1, 4, '到场情况', S.HEADER);
+    put(r + 2, 1, dig.count, S.BODY);
+    put(r + 2, 2, dig.status, S.BODY);
+    put(r + 2, 3, loa.count, S.BODY);
+    put(r + 2, 4, loa.status, S.BODY);
+    put(r + 1, 5, L.other, S.LEFT); merge(r + 1, 5, r + 2, 6);
+    setH(r, 22); setH(r + 1, Math.max(22, lineH('挖机数量', WIDTHS[1], 12)));
+    setH(r + 1, Math.max(R(r + 1).h || 0, lineH(L.other, WIDTHS[5] + WIDTHS[6], 12)));
+    setH(r + 2, Math.max(22, lineH(L.other, WIDTHS[5] + WIDTHS[6], 12)));
+
+    var maxRow = r + 2;
+    return { rows: rows, merges: merges, maxRow: maxRow, widths: WIDTHS };
+  }
+
+  // ---------- xlsx 写出（纯 JS，store 模式 zip） ----------
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(buf) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function enc(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var b = Buffer.from(str, 'utf8');
+    return new Uint8Array(b);
+  }
+  function zipFiles(files) {
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBuf = enc(f.name), data = f.data, crc = crc32(data);
+      var local = new Uint8Array(30 + nameBuf.length);
+      var dv = new DataView(local.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true);
+      dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBuf.length, true);
+      dv.setUint16(28, 0, true);
+      local.set(nameBuf, 30);
+      chunks.push(local, data);
+      var cen = new Uint8Array(46 + nameBuf.length);
+      var cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBuf.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cen.set(nameBuf, 46);
+      central.push(cen);
+      offset += local.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    var all = chunks.concat(central, [eocd]);
+    var total = all.reduce(function (a, b) { return a + b.length; }, 0);
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (c) { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function colLetter(i) {
+    var s = '';
+    i = i + 1;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+    return s;
+  }
+
+  var STYLES_XML =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="5">' +
+    '<font><sz val="11"/><color rgb="FF000000"/><name val="宋体"/><charset val="134"/></font>' +
+    '<font><sz val="22"/><color rgb="FF000000"/><name val="方正小标宋_GBK"/><charset val="134"/></font>' +
+    '<font><sz val="12"/><color rgb="FF000000"/><name val="黑体"/><charset val="134"/></font>' +
+    '<font><sz val="14"/><color rgb="FF000000"/><name val="仿宋_GB2312"/><charset val="134"/></font>' +
+    '<font><sz val="12"/><color rgb="FF000000"/><name val="宋体"/><charset val="134"/></font>' +
+    '</fonts>' +
+    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right>' +
+    '<top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="8">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  function sheetXml(grid) {
+    var out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+    out.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">');
+    out.push('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    out.push('<dimension ref="A1:G' + grid.maxRow + '"/>');
+    out.push('<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>');
+    out.push('<sheetFormatPr defaultRowHeight="22"/>');
+    out.push('<cols>');
+    grid.widths.forEach(function (w, i) {
+      out.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>');
+    });
+    out.push('</cols><sheetData>');
+    for (var r = 1; r <= grid.maxRow; r++) {
+      var row = grid.rows[r];
+      if (!row) continue;
+      var cells = row.cells || {};
+      var keys = Object.keys(cells).sort(function (a, b) { return a - b; });
+      if (!keys.length) { out.push('<row r="' + r + '"/>'); continue; }
+      var attr = ' r="' + r + '"';
+      if (row.h) attr += ' ht="' + Math.round(row.h) + '" customHeight="1"';
+      var buf = ['<row' + attr + '>'];
+      keys.forEach(function (k) {
+        var c = cells[k], ref = colLetter(Number(k)) + r;
+        if (c.v === '' || c.v === null || c.v === undefined) {
+          buf.push('<c r="' + ref + '" s="' + c.s + '"/>');
+          return;
+        }
+        if (typeof c.v === 'number' && isFinite(c.v)) {
+          buf.push('<c r="' + ref + '" s="' + c.s + '"><v>' + c.v + '</v></c>');
+        } else {
+          var txt = esc(String(c.v)).replace(/\n/g, '&#10;');
+          buf.push('<c r="' + ref + '" s="' + c.s + '" t="inlineStr"><is><t xml:space="preserve">' + txt + '</t></is></c>');
+        }
+      });
+      buf.push('</row>');
+      out.push(buf.join(''));
+    }
+    out.push('</sheetData>');
+    if (grid.merges.length) {
+      out.push('<mergeCells count="' + grid.merges.length + '">');
+      grid.merges.forEach(function (m) {
+        out.push('<mergeCell ref="' + colLetter(m[1]) + m[0] + ':' + colLetter(m[3]) + m[2] + '"/>');
+      });
+      out.push('</mergeCells>');
+    }
+    out.push('<pageMargins left="0.31" right="0.31" top="0.55" bottom="0.55" header="0.31" footer="0.31"/>');
+    out.push('<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0" horizontalDpi="0" verticalDpi="0"/>');
+    out.push('</worksheet>');
+    return out.join('');
+  }
+
+  function toXlsxBytes(grid, sheetName) {
+    var name = (sheetName || '力量统计表').replace(/[\\\/\?\*\[\]:]/g, '');
+    var files = [
+      { name: '[Content_Types].xml', data: enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '</Types>') },
+      { name: '_rels/.rels', data: enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>') },
+      { name: 'xl/workbook.xml', data: enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="' + esc(name) + '" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+      { name: 'xl/_rels/workbook.xml.rels', data: enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '</Relationships>') },
+      { name: 'xl/styles.xml', data: enc(STYLES_XML) },
+      { name: 'xl/worksheets/sheet1.xml', data: enc(sheetXml(grid)) }
+    ];
+    return zipFiles(files);
+  }
+
+  function defaultData() {
+    return {
+      title: '肇庆支队力量调派情况统计表',
+      teams: [
+        { name: '金利专职队', people: 10, note: '带队干部：\n张三123456789', vehicles: [{ desc: '7111多功能主战车', status: '到场' }, { desc: '粤X7052应急（水罐泡沫车）', status: '到场' }] }
+      ],
+      command: { name: '指挥组', people: 3, note: '带队领导带队', vehicles: [{ desc: '前突指挥车1辆', status: '到场' }] },
+      staff: { name: '全勤指挥部', people: 10, note: '值班领导带队', vehicles: [{ desc: '指挥车', status: '到场' }, { desc: '中巴指挥车', status: '到场' }] },
+      others: [{ name: '', people: 0, note: '', vehicles: [{ desc: '', status: '' }] }],
+      linkage: { digger: { count: '', status: '' }, loader: { count: '', status: '' }, other: '' }
+    };
+  }
+
+  return {
+    buildGrid: buildGrid,
+    toXlsxBytes: toXlsxBytes,
+    summarize: summarize,
+    defaultData: defaultData,
+    STATUS_OPTIONS: STATUS_OPTIONS,
+    WIDTHS: WIDTHS,
+    _internals: { crc32: crc32, zipFiles: zipFiles, lineH: lineH, esc: esc }
+  };
+});
+</script>
+<script>(function () {
+  'use strict';
+  var PR = window.PowerReport;
+
+  var LS_DATA = 'powerReport.data.v1';
+  var LS_POOL = 'powerReport.pool.v1';
+  var store = (function () {
+    try {
+      window.localStorage.setItem('__t', '1');
+      window.localStorage.removeItem('__t');
+      return window.localStorage;
+    } catch (e) { return null; }
+  })();
+
+  var DEFAULT_STATIONS = ['金利专职队', '新塘路消防站', '蚬岗专职队'];
+  var DEFAULT_VEHS = ['7111多功能主战车', '粤X7052应急（水罐泡沫车）', '粤X8344应急（抢险消防车）',
+    '7691水罐泡沫车', '粤BJZ999小水罐', '粤7122  粤H78622', '7960水罐泡沫车',
+    '前突指挥车1辆', '指挥车', '中巴指挥车'];
+
+  function blankData() {
+    return {
+      title: '肇庆支队力量调派情况统计表',
+      teams: [{ name: '', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] }],
+      command: { name: '指挥组', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] },
+      staff: { name: '全勤指挥部', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] },
+      others: [],
+      linkage: { digger: { count: '', status: '' }, loader: { count: '', status: '' }, other: '' }
+    };
+  }
+
+  function readJSON(key) {
+    if (!store) return null;
+    try { return JSON.parse(store.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+  function writeJSON(key, val) {
+    if (!store) return false;
+    try { store.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+
+  var state = {
+    data: readJSON(LS_DATA) || blankData(),
+    pool: readJSON(LS_POOL) || { stations: DEFAULT_STATIONS.slice(), vehicles: DEFAULT_VEHS.slice() }
+  };
+  if (!state.data.teams || !state.data.teams.length) state.data.teams = [{ name: '', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] }];
+  if (!state.data.others) state.data.others = [];
+  if (!state.data.linkage) state.data.linkage = { digger: { count: '', status: '' }, loader: { count: '', status: '' }, other: '' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var editorEl = $('editor');
+  var teamList = $('teamList');
+  var cmdList = $('cmdList');
+  var otherList = $('otherList');
+  var repBody = $('repBody');
+
+  /* ---------------- 池子 ---------------- */
+  function learnPool() {
+    var st = {}, vh = {};
+    state.pool.stations.concat(DEFAULT_STATIONS).forEach(function (s) { if (s) st[s] = 1; });
+    state.pool.vehicles.concat(DEFAULT_VEHS).forEach(function (v) { if (v) vh[v] = 1; });
+    (state.data.teams || []).concat([state.data.command, state.data.staff]).concat(state.data.others || []).forEach(function (b) {
+      if (b && b.name && b.name.trim()) st[b.name.trim()] = 1;
+      ((b && b.vehicles) || []).forEach(function (v) { if (v && v.desc && v.desc.trim()) vh[v.desc.trim()] = 1; });
+    });
+    state.pool.stations = Object.keys(st);
+    state.pool.vehicles = Object.keys(vh);
+  }
+  function fillDatalist(id, arr) {
+    var dl = $(id);
+    dl.innerHTML = '';
+    arr.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v;
+      dl.appendChild(o);
+    });
+  }
+  function refreshPools() {
+    learnPool();
+    fillDatalist('stationPool', state.pool.stations);
+    fillDatalist('vehPool', state.pool.vehicles);
+    fillDatalist('statusPool', PR.STATUS_OPTIONS);
+    writeJSON(LS_POOL, state.pool);
+  }
+
+  /* ---------------- 工具 ---------------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function iconBtn(d, title, onClick, danger) {
+    var b = el('button', 'icon-btn' + (danger ? ' danger' : ''));
+    b.type = 'button';
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.innerHTML = d;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  var I = {
+    trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.8h6V7M7.5 7l.8 12.2h7.4L16.5 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="10.5" height="10.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 6H6a1.5 1.5 0 0 0-1.5 1.5V16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
+  };
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  var saveTimer = null;
+  function save() {
+    var ok = writeJSON(LS_DATA, state.data);
+    $('savedTag').textContent = ok ? '已自动保存' : '本机无法自动保存，请及时导出';
+    clearTimeout(saveTimer);
+    if (!ok) return;
+    saveTimer = setTimeout(function () { $('savedTag').textContent = '已自动保存'; }, 1200);
+  }
+
+  /* ---------------- 预览 ---------------- */
+  var previewTimer = null;
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderPreview, 30);
+  }
+  function renderPreview() {
+    var data = state.data;
+    data.title = $('titleIn').value;
+    var grid = PR.buildGrid(data);
+
+    var span = {};      // "r,c" -> {rs, cs}
+    var covered = {};   // "r,c" -> 1
+    grid.merges.forEach(function (m) {
+      var r1 = m[0], c1 = m[1], r2 = m[2], c2 = m[3];
+      span[r1 + ',' + c1] = { rs: r2 - r1 + 1, cs: c2 - c1 + 1 };
+      for (var r = r1; r <= r2; r++) {
+        for (var c = c1; c <= c2; c++) {
+          if (r === r1 && c === c1) continue;
+          covered[r + ',' + c] = 1;
+        }
+      }
+    });
+
+    var frag = document.createDocumentFragment();
+    for (var r = 1; r <= grid.maxRow; r++) {
+      var row = grid.rows[r] || { cells: {} };
+      var cells = row.cells || {};
+      var tr = el('tr');
+      if (!Object.keys(cells).length) tr.className = 'spacer';
+      for (var c = 0; c < 7; c++) {
+        if (covered[r + ',' + c]) continue;
+        var cell = cells[c];
+        var td = el('td');
+        var s = cell ? cell.s : 0;
+        if (s) td.className = 's' + s;
+        if (cell && cell.v !== '') td.textContent = cell.v;
+        var sp = span[r + ',' + c];
+        if (sp) {
+          if (sp.rs > 1) td.rowSpan = sp.rs;
+          if (sp.cs > 1) td.colSpan = sp.cs;
+        }
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    }
+    repBody.innerHTML = '';
+    repBody.appendChild(frag);
+
+    var sum = PR.summarize(data);
+    $('sumStations').textContent = sum.stations;
+    $('sumCars').textContent = sum.cars;
+    $('sumPeople').textContent = sum.people;
+    save();
+  }
+
+  /* ---------------- 块渲染 ---------------- */
+  function buildBlock(blk, opts) {
+    opts = opts || {};
+    var card = el('div', 'blk');
+
+    var hd = el('div', 'blk-hd');
+    var nameIn = el('input', 'input name');
+    nameIn.type = 'text';
+    nameIn.placeholder = opts.namePlaceholder || '队站名称';
+    nameIn.value = blk.name || '';
+    nameIn.setAttribute('list', 'stationPool');
+    nameIn.setAttribute('aria-label', '单位名称');
+    nameIn.addEventListener('input', function () { blk.name = nameIn.value; schedulePreview(); });
+    hd.appendChild(nameIn);
+
+    if (!opts.hidePeople) {
+      var ppl = el('label', 'ppl');
+      ppl.appendChild(el('span', null, '人数'));
+      var pplIn = el('input', 'input');
+      pplIn.type = 'number';
+      pplIn.min = '0';
+      pplIn.step = '1';
+      pplIn.inputMode = 'numeric';
+      pplIn.value = blk.people === 0 || blk.people ? blk.people : '';
+      pplIn.setAttribute('aria-label', '人数');
+      pplIn.addEventListener('input', function () { blk.people = pplIn.value; schedulePreview(); });
+      ppl.appendChild(pplIn);
+      hd.appendChild(ppl);
+    }
+
+    var ops = el('div', 'blk-ops');
+    if (opts.showClone) {
+      ops.appendChild(iconBtn(I.copy, '复制此单位', function () {
+        var copy = JSON.parse(JSON.stringify(blk));
+        opts.onClone(copy);
+      }));
+    }
+    ops.appendChild(iconBtn(I.trash, '删除此单位', function () { opts.onDelete(); }, true));
+    hd.appendChild(ops);
+    card.appendChild(hd);
+
+    var vehs = el('div', 'vehs');
+    function renderVehs(focusLast) {
+      vehs.innerHTML = '';
+      blk.vehicles.forEach(function (v, i) {
+        var row = el('div', 'veh');
+        var d = el('input', 'input desc');
+        d.type = 'text';
+        d.placeholder = '车辆 / 号牌 / 车型';
+        d.value = v.desc || '';
+        d.setAttribute('list', 'vehPool');
+        d.setAttribute('aria-label', '车辆情况');
+        d.addEventListener('input', function () { v.desc = d.value; schedulePreview(); });
+        var st = el('input', 'input status');
+        st.type = 'text';
+        st.placeholder = '到场情况';
+        st.value = v.status || '';
+        st.setAttribute('list', 'statusPool');
+        st.setAttribute('aria-label', '到场情况');
+        st.addEventListener('input', function () { v.status = st.value; schedulePreview(); });
+        var del = iconBtn(I.x, '删除这辆车', function () {
+          if (blk.vehicles.length <= 1) {
+            blk.vehicles[0].desc = '';
+            blk.vehicles[0].status = '到场';
+          } else {
+            blk.vehicles.splice(i, 1);
+          }
+          renderVehs(false);
+          schedulePreview();
+        }, true);
+
+        function addNext(e) {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          var nv = { desc: '', status: v.status || '到场' };
+          blk.vehicles.splice(i + 1, 0, nv);
+          renderVehs(false);
+          schedulePreview();
+          var inputs = vehs.querySelectorAll('.desc');
+          var target = inputs[Math.min(i + 1, inputs.length - 1)];
+          if (target) target.focus();
+        }
+        d.addEventListener('keydown', addNext);
+        st.addEventListener('keydown', addNext);
+
+        row.appendChild(d);
+        row.appendChild(st);
+        row.appendChild(del);
+        vehs.appendChild(row);
+      });
+      if (focusLast) {
+        var all = vehs.querySelectorAll('.desc');
+        if (all.length) all[all.length - 1].focus();
+      }
+    }
+    renderVehs(false);
+    card.appendChild(vehs);
+
+    var addVeh = el('button', 'add-veh', '＋ 车辆');
+    addVeh.type = 'button';
+    addVeh.addEventListener('click', function () {
+      blk.vehicles.push({ desc: '', status: (blk.vehicles[blk.vehicles.length - 1] || {}).status || '到场' });
+      renderVehs(true);
+      schedulePreview();
+    });
+    card.appendChild(addVeh);
+
+    var note = el('textarea', 'input note');
+    note.rows = 2;
+    note.placeholder = '备注：带队干部姓名 + 电话（可换行）';
+    note.value = blk.note || '';
+    note.setAttribute('aria-label', '备注');
+    note.addEventListener('input', function () { blk.note = note.value; schedulePreview(); });
+    card.appendChild(note);
+
+    return card;
+  }
+
+  function renderTeams() {
+    teamList.innerHTML = '';
+    state.data.teams.forEach(function (t, i) {
+      teamList.appendChild(buildBlock(t, {
+        showClone: true,
+        namePlaceholder: '队站名称，如：金利专职队',
+        onClone: function (copy) {
+          copy.name = copy.name ? copy.name + '（副本）' : '';
+          state.data.teams.splice(i + 1, 0, copy);
+          renderTeams(); schedulePreview();
+        },
+        onDelete: function () {
+          if (state.data.teams.length <= 1) {
+            state.data.teams[0] = { name: '', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] };
+          } else {
+            state.data.teams.splice(i, 1);
+          }
+          renderTeams(); schedulePreview();
+        }
+      }));
+    });
+  }
+
+  function renderCmd() {
+    cmdList.innerHTML = '';
+    [['command', '指挥力量'], ['staff', '指挥部']].forEach(function (pair) {
+      var blk = state.data[pair[0]];
+      cmdList.appendChild(buildBlock(blk, {
+        namePlaceholder: '如：指挥组 / 全勤指挥部',
+        onDelete: function () {
+          blk.name = ''; blk.people = ''; blk.note = '';
+          blk.vehicles = [{ desc: '', status: '到场' }];
+          renderCmd(); schedulePreview();
+        }
+      }));
+    });
+  }
+
+  function renderOthers() {
+    otherList.innerHTML = '';
+    state.data.others.forEach(function (o, i) {
+      otherList.appendChild(buildBlock(o, {
+        showClone: true,
+        namePlaceholder: '如：XX区地方扑火队',
+        onClone: function (copy) {
+          state.data.others.splice(i + 1, 0, copy);
+          renderOthers(); schedulePreview();
+        },
+        onDelete: function () {
+          state.data.others.splice(i, 1);
+          renderOthers(); schedulePreview();
+        }
+      }));
+    });
+    if (!state.data.others.length) {
+      var tip = el('p', 'hint', '暂无；点下面“添加其他力量”加一行');
+      tip.style.margin = '2px 0 0';
+      otherList.appendChild(tip);
+    }
+  }
+
+  /* ---------------- 联动 ---------------- */
+  function bindField(id, getter, setter) {
+    var node = $(id);
+    node.value = getter() || '';
+    node.addEventListener('input', function () { setter(node.value); schedulePreview(); });
+  }
+  function bindLinkage() {
+    var L = state.data.linkage;
+    bindField('diggerCount', function () { return L.digger.count; }, function (v) { L.digger.count = v; });
+    bindField('diggerStatus', function () { return L.digger.status; }, function (v) { L.digger.status = v; });
+    bindField('loaderCount', function () { return L.loader.count; }, function (v) { L.loader.count = v; });
+    bindField('loaderStatus', function () { return L.loader.status; }, function (v) { L.loader.status = v; });
+    bindField('linkOther', function () { return L.other; }, function (v) { L.other = v; });
+  }
+  function syncLinkageInputs() {
+    var L = state.data.linkage;
+    $('diggerCount').value = L.digger.count || '';
+    $('diggerStatus').value = L.digger.status || '';
+    $('loaderCount').value = L.loader.count || '';
+    $('loaderStatus').value = L.loader.status || '';
+    $('linkOther').value = L.other || '';
+  }
+
+  /* ---------------- 导出 ---------------- */
+  function stamp() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function exportXlsx() {
+    state.data.title = $('titleIn').value;
+    var grid = PR.buildGrid(state.data);
+    var bytes = PR.toXlsxBytes(grid, '力量统计表');
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var name = '力量调派情况统计_' + stamp() + '.xlsx';
+    download(blob, name);
+    toast('已导出 ' + name);
+  }
+  function exportCsvLike() {}
+
+  function tableHTML() {
+    var clone = $('repTable').cloneNode(true);
+    clone.setAttribute('border', '1');
+    clone.setAttribute('cellspacing', '0');
+    clone.setAttribute('cellpadding', '0');
+    clone.setAttribute('style', 'border-collapse:collapse;font-family:宋体;font-size:12pt;width:100%;text-align:center');
+    Array.prototype.forEach.call(clone.querySelectorAll('td'), function (td) {
+      td.setAttribute('style', 'border:1px solid #000;text-align:center;vertical-align:middle;padding:2px 4px;mso-number-format:"\\@"');
+    });
+    return '<meta charset="utf-8">' + clone.outerHTML;
+  }
+  function copyTable() {
+    var html = tableHTML();
+    var text = buildTextTable();
+    function done() { toast('已复制，可粘贴到 Word / 微信'); }
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        var item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' })
+        });
+        navigator.clipboard.write([item]).then(done, fallback);
+        return;
+      } catch (e) { /* 走兜底 */ }
+    }
+    fallback();
+
+    function fallback() {
+      var holder = document.createElement('div');
+      holder.contentEditable = 'true';
+      holder.style.position = 'fixed';
+      holder.style.left = '-9999px';
+      holder.innerHTML = tableHTML();
+      document.body.appendChild(holder);
+      var range = document.createRange();
+      range.selectNodeContents(holder);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      sel.removeAllRanges();
+      document.body.removeChild(holder);
+      if (ok) done(); else toast('复制失败，请用导出 Excel');
+    }
+  }
+  function buildTextTable() {
+    var grid = PR.buildGrid(state.data);
+    var lines = [];
+    for (var r = 1; r <= grid.maxRow; r++) {
+      var row = grid.rows[r];
+      if (!row) continue;
+      var cols = [];
+      for (var c = 0; c < 7; c++) {
+        var cell = row.cells[c];
+        cols.push(cell && cell.v !== '' ? String(cell.v).replace(/\n/g, ' ') : '');
+      }
+      if (cols.join('').trim()) lines.push(cols.join('\t'));
+    }
+    return lines.join('\n');
+  }
+
+  /* ---------------- 事件 ---------------- */
+  function init() {
+    $('titleIn').value = state.data.title || '';
+    $('titleIn').addEventListener('input', function () { state.data.title = $('titleIn').value; schedulePreview(); });
+
+    renderTeams();
+    renderCmd();
+    renderOthers();
+    bindLinkage();
+    refreshPools();
+    renderPreview();
+
+    $('addTeam').addEventListener('click', function () {
+      var last = state.data.teams[state.data.teams.length - 1] || {};
+      state.data.teams.push({
+        name: '', people: last.people || '', note: '',
+        vehicles: [{ desc: '', status: '到场' }]
+      });
+      renderTeams(); schedulePreview();
+      var names = teamList.querySelectorAll('.name');
+      if (names.length) names[names.length - 1].focus();
+    });
+
+    $('addOther').addEventListener('click', function () {
+      state.data.others.push({ name: '', people: '', note: '', vehicles: [{ desc: '', status: '到场' }] });
+      renderOthers(); schedulePreview();
+      var names = otherList.querySelectorAll('.name');
+      if (names.length) names[names.length - 1].focus();
+    });
+
+    $('btnExport').addEventListener('click', exportXlsx);
+    $('btnCopy').addEventListener('click', copyTable);
+    $('btnPrint').addEventListener('click', function () {
+      schedulePreview();
+      setTimeout(function () { window.print(); }, 120);
+    });
+
+    $('btnSample').addEventListener('click', function () {
+      if (!window.confirm('用示例数据覆盖当前内容？（当前内容会被替换）')) return;
+      state.data = PR.defaultData();
+      state.data.others = state.data.others || [];
+      state.data.linkage = state.data.linkage || { digger: { count: '', status: '' }, loader: { count: '', status: '' }, other: '' };
+      $('titleIn').value = state.data.title;
+      renderTeams(); renderCmd(); renderOthers(); syncLinkageInputs(); refreshPools(); renderPreview();
+      toast('已载入示例');
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        exportXlsx();
+      }
+    });
+
+    window.addEventListener('beforeunload', function () { writeJSON(LS_DATA, state.data); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
